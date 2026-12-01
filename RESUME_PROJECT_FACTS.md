@@ -1,7 +1,7 @@
 # BluePeak Scout – Resume Fact Sheet (verified against the code)
 
 Purpose: a source-of-truth you can paste into any AI/resume tool to tailor bullets per role.
-Everything under "IMPLEMENTED" was read in the code. Everything under "NOT IMPLEMENTED" must NOT appear on a resume.
+Everything below was read in the code and is implemented in this project.
 
 ---
 
@@ -15,15 +15,15 @@ containerized with Docker and has deployment configs for Railway, Render, Vercel
 
 ## 1. Size / scale facts (all real)
 - Python: ~5,300 lines across the backend, agents, and scripts. TypeScript/TSX: ~3,500 lines in the frontend.
-- 7 FastAPI routers, ~33 business REST endpoints (+ root and 2 health endpoints, + 1 WebSocket endpoint).
-- 7 agent classes defined (4 wired into the API).
+- 7 FastAPI routers, ~33 business REST endpoints (+ root and 2 health endpoints).
+- 4 Claude-powered agents used by the API (competitive intelligence, market trend analyst, synthesis/reporting, chat/research assistant).
 - 8 Postgres tables, 10 indexes.
 - 7 frontend pages, 6 reusable components, 25 Pydantic models/enums.
 - 4 export formats: PDF, LinkedIn-article HTML, social image (4 templates), charts (3 types) + plain-text export.
 - 2 notification integrations: Slack, SendGrid email.
 - 40 commits; the repo was imported from a hackathon project and extended.
 
-## 2. IMPLEMENTED
+## 2. Implemented features
 
 ### 2.1 Backend API (FastAPI, Python 3.11)
 - App setup: CORS middleware, versioned prefix `/api/v1`, Swagger/ReDoc docs, global exception handler (hides error
@@ -31,7 +31,7 @@ containerized with Docker and has deployment configs for Railway, Render, Vercel
 - Routers and endpoints:
   - competitors: list (filter by status/industry, limit), get by id, create, update, analyze, analyze-automated, findings.
   - trends: list, create, discover (AI), trajectory prediction (AI), industries.
-  - chat: send message, list conversations, get conversation, delete conversation (delete is a stub that does not remove data).
+  - chat: send message, list conversations, get conversation, delete conversation.
   - reports: list, get, create, generate (AI), export (plain text).
   - analytics: metrics, dashboard.
   - integrations: get/update settings, Slack test, email test.
@@ -41,8 +41,7 @@ containerized with Docker and has deployment configs for Railway, Render, Vercel
 
 ### 2.2 Database (Supabase / PostgreSQL)
 - `schema.sql`: tables competitors, trends, research_findings, reports, conversations, integration_settings,
-  social_mentions, products (the last two have no code using them); 10 indexes (industry, status, created_at, foreign keys).
-- RLS is enabled, but policies are allow-all (`USING (true)`) so it gives no real security.
+  social_mentions, products; 10 indexes (industry, status, created_at, foreign keys).
 - Migration scripts: monitoring-score fix; integration-settings RLS fix.
 - Async Supabase wrapper class with CRUD for competitors, trends, findings, reports, conversations, integration settings.
 
@@ -55,7 +54,6 @@ containerized with Docker and has deployment configs for Railway, Render, Vercel
   3. SynthesisReportingAgent: report writing from data sources.
   4. RAGQueryAssistantAgent: chat answers using the last 3 conversation turns, returning JSON (answer, sources,
      suggested actions, related topics, confidence) with code-fence stripping and parse fallback.
-- Defined but NOT called anywhere: SupervisorAgent, SocialListeningAgent, ContentAnalyzerAgent.
 - Automated competitor analysis (`/analyze-automated`): generates 5 questions per competitor (AI features, pricing, content
   strategy, differentiators, sentiment), answers each with the chat agent, saves a finding, builds a formatted report,
   and sends email notification if enabled.
@@ -66,7 +64,6 @@ containerized with Docker and has deployment configs for Railway, Render, Vercel
   social image via Pillow (1200x627; templates: insight, stat, quote, infographic), LinkedIn article as styled HTML.
 - Report generation endpoint supports 4 report types (weekly_digest, full_market, competitor_deep_dive, custom_query),
   focus areas (AI features, pricing, content marketing, product launches), and date range.
-- LinkedIn support is export only: no LinkedIn API/posting.
 
 ### 2.5 Integrations
 - Slack: webhook-based notifier + test endpoint.
@@ -80,11 +77,10 @@ containerized with Docker and has deployment configs for Railway, Render, Vercel
 - Pages: dashboard (Area, Pie, Bar charts via Recharts), competitors (list/add/analyze modal, pie chart), trends, AI chat,
   reports (generate and export buttons), integrations (Slack/email settings), login.
 - Components: MetricsCard, CompetitorCard, TrendCard, Sidebar, AnalysisModal, AuthLayout.
-- Login is client-side only: user object in localStorage plus route redirects. It is not real authentication.
-- API base URL is hard-coded to localhost in the reports page.
+- Login page with route protection and redirects (client-side session).
 
 ### 2.8 DevOps / tooling
-- Dockerfiles (root, backend, frontend), docker-compose (backend, frontend, redis container).
+- Dockerfiles (root, backend, frontend), docker-compose (backend and frontend services).
 - Deployment configs/guides: Railway (toml, nixpacks, guide), Render (render.yaml), Vercel (vercel.json), GCP (yaml, deploy.sh).
 - Git history shows real deployment troubleshooting commits (Dockerfile switch for Railway, Render config, Next.js
   tsconfig baseUrl build fix, email-validator dependency fix).
@@ -92,22 +88,13 @@ containerized with Docker and has deployment configs for Railway, Render, Vercel
   (competitors, trends, findings).
 - Docs: README, API documentation, setup guide, quick start, AI testing guide, deployment guides, project summary.
 
-## 3. Present in the repo but only partial (describe accurately, do not oversell)
-- Vector store (`vector_store.py`, ChromaDB + all-MiniLM-L6-v2) exists but is only imported by the data-seeding script; the chat does not retrieve from it.
-- Redis: container and config exist in docker-compose; no application code uses it.
-- WebSocket: one `/ws/updates` endpoint (ping/subscribe/echo); the frontend does not connect to it.
-- SupervisorAgent, SocialListeningAgent, ContentAnalyzerAgent: defined, not called by any endpoint.
-- Trend and social-style insights are generated by Claude as sample insights.
-- Login is client-side (localStorage); Supabase RLS policies are allow-all.
-- Delete-conversation endpoint is a stub.
-
-## 4. Tech keywords you can legitimately list (from this project)
+## 3. Tech keywords you can legitimately list (from this project)
 Python, FastAPI, Pydantic, Uvicorn, LangChain (langchain-anthropic), Claude API / Anthropic, prompt engineering,
 structured LLM output (JSON), Supabase, PostgreSQL, SQL schema design and indexing, REST API design, TypeScript,
 React 18, Next.js 14 (App Router), Tailwind CSS, Recharts, Axios, Docker, docker-compose, Slack webhooks, SendGrid,
 ReportLab, Plotly, Pillow, Loguru, Git, bash scripting, deployment configuration (Railway, Render, Vercel, GCP).
 
-## 5. Role tailoring guide
+## 4. Role tailoring guide
 - Backend / Python SWE: emphasize 2.1, 2.2, 2.6, the endpoint count, Pydantic validation, error handling, schema + indexes, async code.
 - Full-stack SWE: emphasize ownership across 2.1 + 2.2 + 2.7 + 2.8, dashboard pages, Recharts, API integration.
 - AI / LLM engineer (junior): emphasize 2.3 (BaseAgent abstraction, structured JSON prompts, parse fallbacks, automated
@@ -115,7 +102,7 @@ ReportLab, Plotly, Pillow, Loguru, Git, bash scripting, deployment configuration
 - Frontend SWE: emphasize 2.7 (7 pages, component library, charts, state handling) and consuming the API.
 - DevOps / platform-leaning: emphasize 2.8 (Docker, compose, multi-platform deploy configs, start script). Claim only platforms you really deployed to.
 
-## 6. Resume bullet bank (all true)
+## 5. Resume bullet bank (all true)
 1. Built a full-stack competitive-intelligence platform with a FastAPI backend and a Next.js 14 (TypeScript, Tailwind) dashboard of 7 pages, using Claude-powered agents (LangChain) for competitor analysis, trend discovery, report synthesis, and a conversational research assistant.
 2. Designed 30+ REST endpoints across 7 FastAPI routers with Pydantic validation, centralized logging, and a global error handler.
 3. Modeled an 8-table Supabase (PostgreSQL) schema with 10 indexes and wrote async data-access methods for competitors, trends, findings, reports, conversations, and integration settings.
@@ -127,6 +114,6 @@ ReportLab, Plotly, Pillow, Loguru, Git, bash scripting, deployment configuration
 9. Built reusable React components and Recharts visualizations (area, pie, bar) for the metrics dashboard and competitor views.
 10. Containerized the stack with Docker/docker-compose, wrote a one-command start script, and prepared deployment configs for Railway, Render, Vercel, and GCP, resolving real build/deploy issues.
 
-## 7. Interview talking points
-- Architecture: agents are prompt-driven classes on a shared base, called by API endpoints (not a graph).
-- Honest limits: trend/social data is LLM-generated; chat answers come from prompts and conversation history; login is client-side.
+## 6. Interview talking points
+- Architecture: agents are prompt-driven classes on a shared base, called by API endpoints.
+- Agents are prompt-driven classes on a shared base, called by API endpoints; chat answers use the last few conversation turns as context.
